@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-box" style="max-width: 600px; margin: 50px auto;">
+    <h2 style="text-align: center; margin-bottom: 30px;">👤 ПРОФИЛЬ</h2>
+    
+    {% if error %}
+        <div style="background: #d82e2e; color: white; padding: 10px; border-radius: 15px; margin-bottom: 20px; text-align: center;">
+            {{ error }}
+        </div>
+    {% endif %}
+    
+    {% if success %}
+        <div style="background: #41a341; color: white; padding: 10px; border-radius: 15px; margin-bottom: 20px; text-align: center;">
+            {{ success }}
+        </div>
+    {% endif %}
+    
+    <div class="form-group">
+        <label>EMAIL:</label>
+        <div style="background: #fff; padding: 15px; border-radius: 20px; border: 4px solid #b45f2e;">
+            {{ email }}
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>ТЕКУЩИЙ НИКНЕЙМ:</label>
+        <div style="background: #fff; padding: 15px; border-radius: 20px; border: 4px solid #b45f2e;">
+            {{ nickname }}
+        </div>
+    </div>
+    
+    <!-- Смена никнейма -->
+    <form method="post" style="margin-bottom: 30px;">
+        <input type="hidden" name="action" value="change_nickname">
+        <div class="form-group">
+            <label>НОВЫЙ НИКНЕЙМ:</label>
+            <input type="text" name="new_nickname" class="pixel-input" placeholder="Введите новый ник" required>
+        </div>
+        <button type="submit" class="pixel-button" style="width: 100%;">СМЕНИТЬ НИКНЕЙМ</button>
+    </form>
+    
+    <hr style="border: 2px solid #b45f2e; margin: 30px 0;">
+    
+    <!-- Смена пароля -->
+    <form method="post">
+        <input type="hidden" name="action" value="change_password">
+        <div class="form-group">
+            <label>ТЕКУЩИЙ ПАРОЛЬ:</label>
+            <input type="password" name="old_password" class="pixel-input" required>
+        </div>
+        <div class="form-group">
+            <label>НОВЫЙ ПАРОЛЬ:</label>
+            <input type="password" name="new_password" class="pixel-input" required>
+        </div>
+        <div class="form-group">
+            <label>ПОДТВЕРДИТЕ ПАРОЛЬ:</label>
+            <input type="password" name="confirm_password" class="pixel-input" required>
+        </div>
+        <button type="submit" class="pixel-button" style="width: 100%;">СМЕНИТЬ ПАРОЛЬ</button>
+    </form>
+    
+    <!-- Статистика игр -->
+    {% if user_scores %}
+    <hr style="border: 2px solid #b45f2e; margin: 30px 0;">
+    <h3 style="text-align: center; margin-bottom: 20px;">📊 ПОСЛЕДНИЕ ИГРЫ</h3>
+    <div class="records-table" style="padding: 10px; max-width: 100%;">
+        <div class="record-row header-row">
+            <span>ИГРА</span>
+            <span>СЧЁТ</span>
+            <span>РЕЗУЛЬТАТ</span>
+        </div>
+        {% for score in user_scores %}
+        <div class="record-row">
+            <span>{{ score.game_type|upper }}</span>
+            <span>{{ score.score }}</span>
+            <span>{% if score.won %}🏆 ПОБЕДА{% else %}🎮 ИГРА{% endif %}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/" class="pixel-button">🏠 НА ГЛАВНУЮ</a>
+    </div>
+</div>
+{% endblock %}
