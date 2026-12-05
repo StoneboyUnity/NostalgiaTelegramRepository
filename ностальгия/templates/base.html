@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOSTALGIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="mario-header">
+            <div class="logo">
+                <h1>NOSTALGIA</h1>
+                <div class="coin-counter">
+                    <span class="coin">🪙</span> x 1985
+                </div>
+            </div>
+            <nav class="pixel-nav">
+                <a href="/" class="pixel-button">ГЛАВНАЯ</a>
+                {% if session.nickname %}
+                    <a href="/profile" class="pixel-button">ПРОФИЛЬ</a>
+                    <a href="/logout" class="pixel-button">ВЫХОД</a>
+                {% else %}
+                    <a href="/register" class="pixel-button">РЕГИСТРАЦИЯ</a>
+                    <a href="/login" class="pixel-button">ВХОД</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer class="pixel-footer">
+            <div class="copyright">
+                <p>© 2026 Детский технопарк «Альтаир» РТУ МИРЭА. Все права защищены.</p>
+                <p class="pixel-note">Авторские права принадлежат заказчику. Использование в образовательных целях разрешено.</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

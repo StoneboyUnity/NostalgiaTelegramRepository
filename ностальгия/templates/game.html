@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="game-container">
+    <h2>{{ game_name }}</h2>
+    <div id="game-board" style="min-height: 400px;"></div>
+    <div class="score">СЧЁТ: <span id="score">0</span></div>
+    
+    {% if game_type == 'pacman' %}
+    <div class="controls">
+        <button class="control-btn" data-direction="up">▲ ВВЕРХ</button>
+        <button class="control-btn" data-direction="left">◄ ВЛЕВО</button>
+        <button class="control-btn" data-direction="down">▼ ВНИЗ</button>
+        <button class="control-btn" data-direction="right">► ВПРАВО</button>
+        <button class="control-btn" onclick="resetGame()">🔄 НОВАЯ ИГРА</button>
+    </div>
+    {% elif game_type == 'snake' %}
+    <div class="controls">
+        <button class="control-btn" data-direction="up">▲ ВВЕРХ</button>
+        <button class="control-btn" data-direction="left">◄ ВЛЕВО</button>
+        <button class="control-btn" data-direction="down">▼ ВНИЗ</button>
+        <button class="control-btn" data-direction="right">► ВПРАВО</button>
+        <button class="control-btn" onclick="resetGame()">🔄 НОВАЯ ИГРА</button>
+    </div>
+    {% elif game_type == 'minesweeper' %}
+    <div class="controls">
+        <button class="control-btn" onclick="resetGame()">🔄 НОВАЯ ИГРА</button>
+        <button class="control-btn" onclick="toggleFlagMode()">🚩 РЕЖИМ ФЛАГА: <span id="flagModeText">ВЫКЛ</span></button>
+    </div>
+    <div style="margin-top: 10px; font-size: 10px; color: #fff;">
+        💡 Клик - открыть клетку | ПКМ/Длинное нажатие - поставить/убрать флаг
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 20px;">
+        <a href="/" class="pixel-button">← НА ГЛАВНУЮ</a>
+    </div>
+</div>
+
+<style>
+    .game-board {
+        display: inline-block;
+        background: #000;
+        padding: 10px;
+        border-radius: 10px;
+        margin: 20px auto;
+    }
+    .game-row {
+        display: flex;
+        line-height: 1;
+    }
+    .game-cell {
+        width: 22px;
+        height: 22px;
+        text-align: center;
+        font-size: 18px;
+        font-family: monospace;
+    }
+    .score {
+        font-size: 24px;
+        margin: 15px 0;
+        color: #ffcc00;
+        text-shadow: 2px 2px 0 #d82e2e;
+    }
+    .controls {
+        margin: 20px 0;
+    }
+    .control-btn {
+        background: #2c1810;
+        color: #ffcc00;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 15px;
+        margin: 5px;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .control-btn:hover {
+        background: #8b5a2b;
+    }
+</style>
+
+<script>
+    let gameType = '{{ game_type }}';
+    let gameInterval = null;
+    let flagMode = false;
+    let pressTimer = null;
+    
+    function updateGameUI(data) {
+        document.getElementById('game-board').innerHTML = data.map_html;
+        document.getElementById('score').textContent = data.score;
+        
+        if (data.game_over) {
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            setTimeout(() => {
+                if (data.won) alert('🏆 ПОБЕДА!');
+                else alert('💀 ИГРА ОКОНЧЕНА');
+            }, 50);
+        }
+    }
+    
+    function getGameState() {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'get_state'})
+        })
+        .then(response => response.json())
+        .then(data => updateGameUI(data))
+        .catch(error => console.error('Get state error:', error));
+    }
+    
+    function sendMove(direction) {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'move', direction: direction})
+        })
+        .then(response => response.json())
+        .then(data => updateGameUI(data))
+        .catch(error => console.error('Move error:', error));
+    }
+    
+    function sendDirection(direction) {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'direction', direction: direction})
+        })
+        .then(response => response.json())
+        .catch(error => console.error('Direction error:', error));
+    }
+    
+    function resetGame() {
+        if (gameInterval) {
+            clearInterval(gameInterval);
+            gameInterval = null;
+        }
+        
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'reset'})
+        })
+        .then(response => response.json())
+        .then(data => {
+            updateGameUI(data);
+            if (gameType === 'snake') {
+                startSnakeInterval();
+            }
+        })
+        .catch(error => console.error('Reset error:', error));
+    }
+    
+    function startSnakeInterval() {
+        if (gameInterval) clearInterval(gameInterval);
+        
+        gameInterval = setInterval(() => {
+            fetch(`/api/game/${gameType}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'move'})
+            })
+            .then(response => response.json())
+            .then(data => {
+                updateGameUI(data);
+                if (data.game_over && gameInterval) {
+                    clearInterval(gameInterval);
+                    gameInterval = null;
+                }
+            })
+            .catch(error => console.error('Snake move error:', error));
+        }, 150);
+    }
+    
+    // Кнопки управления
+    document.querySelectorAll('.control-btn[data-direction]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const direction = btn.dataset.direction;
+            if (gameType === 'pacman') {
+                sendMove(direction);
+            } else if (gameType === 'snake') {
+                sendDirection(direction);
+            }
+        });
+    });
+    
+    // Управление стрелками
+    document.addEventListener('keydown', function(e) {
+        let direction = null;
+        
+        switch(e.key) {
+            case 'ArrowUp': direction = 'up'; break;
+            case 'ArrowDown': direction = 'down'; break;
+            case 'ArrowLeft': direction = 'left'; break;
+            case 'ArrowRight': direction = 'right'; break;
+            default: return;
+        }
+        
+        e.preventDefault();
+        
+        if (gameType === 'pacman') {
+            sendMove(direction);
+        } else if (gameType === 'snake') {
+            sendDirection(direction);
+        }
+    });
+    
+    // ==================== ДЛЯ САПЁРА ====================
+    function toggleFlagMode() {
+        flagMode = !flagMode;
+        const flagText = document.getElementById('flagModeText');
+        if (flagText) flagText.textContent = flagMode ? 'ВКЛ' : 'ВЫКЛ';
+    }
+    
+    function revealCell(x, y) {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'reveal', x: x, y: y})
+        })
+        .then(response => response.json())
+        .then(data => updateGameUI(data))
+        .catch(error => console.error('Reveal error:', error));
+    }
+    
+    function toggleFlag(x, y) {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'toggle_flag', x: x, y: y})
+        })
+        .then(response => response.json())
+        .then(data => updateGameUI(data))
+        .catch(error => console.error('Toggle flag error:', error));
+    }
+    
+    function autoRevealAround(x, y) {
+        fetch(`/api/game/${gameType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'auto_reveal', x: x, y: y})
+        })
+        .then(response => response.json())
+        .then(data => updateGameUI(data))
+        .catch(error => console.error('Auto reveal error:', error));
+    }
+    
+    if (gameType === 'minesweeper') {
+        document.addEventListener('click', function(e) {
+            let cell = e.target.closest('.game-cell');
+            if (!cell) return;
+            
+            let x = parseInt(cell.dataset.x);
+            let y = parseInt(cell.dataset.y);
+            
+            if (e.button === 0) {
+                if (flagMode) {
+                    toggleFlag(x, y);
+                } else {
+                    revealCell(x, y);
+                }
+            }
+        });
+        
+        document.addEventListener('contextmenu', function(e) {
+            let cell = e.target.closest('.game-cell');
+            if (cell) {
+                e.preventDefault();
+                let x = parseInt(cell.dataset.x);
+                let y = parseInt(cell.dataset.y);
+                toggleFlag(x, y);
+            }
+        });
+        
+        document.addEventListener('mousedown', function(e) {
+            let cell = e.target.closest('.game-cell');
+            if (cell && e.button === 0) {
+                pressTimer = setTimeout(() => {
+                    let x = parseInt(cell.dataset.x);
+                    let y = parseInt(cell.dataset.y);
+                    toggleFlag(x, y);
+                    pressTimer = null;
+                }, 500);
+            }
+        });
+        
+        document.addEventListener('mouseup', function(e) {
+            if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+        });
+        
+        document.addEventListener('click', function(e) {
+            let cell = e.target.closest('.game-cell');
+            if (!cell) return;
+            
+            let x = parseInt(cell.dataset.x);
+            let y = parseInt(cell.dataset.y);
+            
+            if (cell.classList && cell.classList.contains('revealed') && !cell.classList.contains('mine')) {
+                autoRevealAround(x, y);
+            }
+        });
+    }
+    
+    resetGame();
+</script>
+{% endblock %}

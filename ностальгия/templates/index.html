@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-pipe">
+    <div class="pipe-top"></div>
+    <div class="pipe-body">
+        <p class="welcome-sub">ЗАПУСКАЕМ КЛАССИКУ ПРЯМО В БРАУЗЕРЕ</p>
+    </div>
+</div>
+
+<!-- Блок выбора игр -->
+<section class="games-section">
+    <h2 class="section-title">
+        <span class="title-block">⟹ ВЫБЕРИ ИГРУ ⟸</span>
+    </h2>
+    <div class="games-grid">
+        <div class="game-card">
+            <div class="game-preview pacman-bg"></div>
+            <h3>PACMAN</h3>
+            <a href="/game/pacman" class="pixel-button" style="margin-top: 15px;">ИГРАТЬ</a>
+        </div>
+        <div class="game-card">
+            <div class="game-preview snake-bg"></div>
+            <h3>SNAKE</h3>
+            <a href="/game/snake" class="pixel-button" style="margin-top: 15px;">ИГРАТЬ</a>
+        </div>
+        <div class="game-card">
+            <div class="game-preview minesweeper-bg"></div>
+            <h3>MINESWEEPER</h3>
+            <a href="/game/minesweeper" class="pixel-button" style="margin-top: 15px;">ИГРАТЬ</a>
+        </div>
+    </div>
+</section>
+
+<!-- Секция таблицы рекордов (динамическая) -->
+<section class="records-section">
+    <h2 class="section-title">
+        <span class="title-block">⟹ ТАБЛИЦА РЕКОРДОВ ⟸</span>
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <!-- Pacman рекорды -->
+        <div class="records-table" style="padding: 10px;">
+            <h3 style="text-align: center; margin-bottom: 15px;">🎮 PACMAN</h3>
+            <div class="record-row header-row">
+                <span>ИГРОК</span>
+                <span>ОЧКИ</span>
+            </div>
+            {% for score in pacman_scores %}
+            <div class="record-row">
+                <span>{{ score.nickname }}</span>
+                <span>{{ score.score }}</span>
+            </div>
+            {% else %}
+            <div class="record-row">
+                <span colspan="2" style="text-align: center;">Нет рекордов</span>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Snake рекорды -->
+        <div class="records-table" style="padding: 10px;">
+            <h3 style="text-align: center; margin-bottom: 15px;">🐍 SNAKE</h3>
+            <div class="record-row header-row">
+                <span>ИГРОК</span>
+                <span>ОЧКИ</span>
+            </div>
+            {% for score in snake_scores %}
+            <div class="record-row">
+                <span>{{ score.nickname }}</span>
+                <span>{{ score.score }}</span>
+            </div>
+            {% else %}
+            <div class="record-row">
+                <span colspan="2" style="text-align: center;">Нет рекордов</span>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Minesweeper рекорды -->
+        <div class="records-table" style="padding: 10px;">
+            <h3 style="text-align: center; margin-bottom: 15px;">💣 MINESWEEPER</h3>
+            <div class="record-row header-row">
+                <span>ИГРОК</span>
+                <span>ОЧКИ</span>
+            </div>
+            {% for score in minesweeper_scores %}
+            <div class="record-row">
+                <span>{{ score.nickname }}</span>
+                <span>{{ score.score }}</span>
+            </div>
+            {% else %}
+            <div class="record-row">
+                <span colspan="2" style="text-align: center;">Нет рекордов</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Секция технической поддержки -->
+<section class="support-section">
+    <h2 class="section-title">
+        <span class="title-block">⟹ ТЕХНИЧЕСКАЯ ПОДДЕРЖКА ⟸</span>
+    </h2>
+    <div class="support-grid">
+        <div class="support-info">
+            <div class="telegram-bot">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2326A5E4'%3E%3Cpath d='M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248c-.183.803-1.012 4.693-1.43 6.227-.177.651-.526.865-.864.887-.726.048-1.277-.48-1.98-.94-1.11-.724-1.737-1.174-2.814-1.88-1.245-.814-.438-1.262.272-1.993.186-.193 3.416-3.132 3.478-3.399.008-.034.016-.162-.06-.23-.076-.067-.188-.044-.27-.026-.115.026-1.947 1.237-5.493 3.63-.52.357-.99.531-1.412.522-.465-.01-1.36-.263-2.025-.48-.817-.266-1.467-.407-1.41-.86.03-.236.354-.478.974-.726 3.8-1.655 6.332-2.746 7.597-3.276 3.618-1.517 4.37-1.78 4.86-1.78.108 0 .352.025.51.152.13.106.166.248.183.35-.02.08.003.192.003.192z'/%3E%3C/svg%3E" alt="Telegram" class="telegram-icon">
+                <h3>НАШ БОТ</h3>
+            </div>
+            <p class="bot-name">@NostalgiaAltair_bot</p>
+            <a href="#" class="pixel-button telegram-button">ПЕРЕЙТИ В БОТ</a>
+        </div>
+        <div class="support-form">
+            <form id="supportForm" onsubmit="event.preventDefault(); alert('Обращение отправлено! Номер: SUP' + Math.floor(Math.random()*1000));">
+                <div class="form-group">
+                    <label for="support-email">ВАШ EMAIL:</label>
+                    <input type="email" id="support-email" class="pixel-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">СООБЩЕНИЕ:</label>
+                    <textarea id="message" class="pixel-input" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="pixel-button">ОТПРАВИТЬ</button>
+            </form>
+            <p class="support-note">Номер обращения придёт в бот</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
